@@ -1,0 +1,74 @@
+# RBS type signatures for lan_scanner
+
+module LanScanner
+  VERSION: String
+  SAFE_TARGET_REGEX: Regexp
+  MAX_TARGETS_PER_RUN: Integer
+  MAX_TIMEOUT_SECONDS: Float
+  EXPENSIVE_DISCOVERY_PORTS: String
+  STATE_PRIORITY: Hash[String, Integer]
+
+  class Error < StandardError
+  end
+
+  class NmapNotFoundError < Error
+  end
+
+  class InvalidTargetError < Error
+  end
+
+  class NmapExecutionError < Error
+    attr_reader exit_status: Integer?
+    attr_reader stderr: String?
+    attr_reader command: Array[String]?
+
+    def initialize: (
+      String message,
+      ?exit_status: Integer?,
+      ?stderr: String?,
+      ?command: Array[String]?
+    ) -> void
+  end
+
+  class Device
+    attr_reader remote_address: String
+    attr_reader host_name: String?
+    attr_reader state: String?
+    attr_reader mac_address: String?
+    attr_reader vendor: String?
+
+    def initialize: (
+      remote_address: String,
+      ?host_name: String?,
+      ?state: String?,
+      ?mac_address: String?,
+      ?vendor: String?
+    ) -> void
+
+    def up?: () -> bool
+    def down?: () -> bool
+    def to_h: () -> Hash[Symbol, String?]
+    def ==: (untyped other) -> bool
+    def eql?: (untyped other) -> bool
+    def hash: () -> Integer
+    def to_s: () -> String
+  end
+
+  def self.nmap_available?: () -> bool
+
+  def self.scan_devices: (
+    ?network: String | Array[String] | nil,
+    ?dns_discovery: bool,
+    ?timeout: Numeric?,
+    ?expensive: bool
+  ) -> Array[Device]
+
+  def self.scan_device_states: (
+    String | Array[String] addresses,
+    ?timeout: Numeric?,
+    ?expensive: bool
+  ) -> Array[Device]
+
+  def self.my_networks: () -> Array[String]
+  def self.my_ip_addresses: () -> Array[String]
+end
